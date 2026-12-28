@@ -1,0 +1,307 @@
+.mbe-fatal { max-width: 720px; margin: 60px auto; padding: 24px; font-family: sans-serif; }
+.mbe-fatal pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #fff3f3; border: 1px solid #d00; padding: 10px; }
+
+html, body, #root {
+  overflow: hidden;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.mbe-root { height: 100%; }
+.mbe-app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 600px;
+  background: var(--g-color-base-background);
+  color: var(--g-color-text-primary);
+}
+
+/* --- Верхняя панель --- */
+.mbe-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--g-color-line-generic);
+  background: var(--g-color-base-generic);
+  flex: none;
+}
+.mbe-header-brand { display: flex; align-items: center; gap: 8px; min-width: 200px; }
+.mbe-logo { font-size: 20px; }
+.mbe-title { font-weight: 600; font-size: 16px; }
+.mbe-header-file { display: flex; gap: 6px; align-items: center; overflow: hidden; }
+.mbe-header-progress { display: flex; align-items: center; gap: 8px; flex: 1; max-width: 480px; }
+.mbe-header-progress .yc-progress { flex: 1; }
+.mbe-progress-text { font-size: 12px; color: var(--g-color-text-secondary); white-space: nowrap; }
+.mbe-header-right { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+.mbe-header .g-button__text { display: flex; align-items: center; justify-content: center; }
+.mbe-popover-body { padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+.mbe-settings-row { display: flex; align-items: center; gap: 8px; }
+
+/* --- Панель поиска --- */
+.mbe-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--g-color-line-generic);
+  flex: none;
+}
+.mbe-search-input { width: 320px; }
+.mbe-found-count { font-size: 12px; color: var(--g-color-text-secondary); white-space: nowrap; }
+
+/* --- Основная область --- */
+.mbe-main { flex: 1; display: flex; min-height: 0; }
+.mbe-list-wrap { flex: none; min-width: 280px; display: flex; flex-direction: column; border-right: 1px solid transparent; }
+.mbe-divider { width: 5px; cursor: col-resize; flex: none; background: transparent; }
+.mbe-divider:hover { background: var(--g-color-line-generic); }
+.mbe-view-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+/* --- Список писем --- */
+.mbe-list-pane { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.mbe-list-head, .mbe-row {
+  display: grid;
+  grid-template-columns: 28px minmax(110px, 1.2fr) 2fr 96px 60px 20px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+}
+.mbe-list-head {
+  border-bottom: 1px solid var(--g-color-line-generic);
+  font-size: 11px;
+  color: var(--g-color-text-secondary);
+  text-transform: uppercase;
+  flex: none;
+  height: 30px;
+}
+.mbe-list-scroll { flex: 1; overflow-y: auto; overflow-x: hidden; }
+.mbe-row { border-bottom: 1px solid var(--g-color-line-generic-solid); cursor: pointer; }
+.mbe-row:hover { background: var(--g-color-base-simple-hover); }
+.mbe-row-selected { background: var(--g-color-base-selection) !important; }
+.mbe-row-unread .mbe-col-from, .mbe-row-unread .mbe-col-subject { font-weight: 600; }
+.mbe-row-compact { height: 36px; }
+.mbe-row-extended { height: 48px; gap: 2px 8px; align-content: center; }
+/* Расширенный режим: вторая строка — тема во всю ширину (кроме чекбокса) */
+.mbe-row-extended { grid-template-columns: 28px minmax(110px, 1.2fr) 96px 60px 20px; }
+.mbe-row-extended .mbe-col-subject { grid-column: 2 / -1; grid-row: 2; min-width: 0; }
+.mbe-list-head.mbe-row-extended { height: 40px; align-content: center; }
+.mbe-col-check { display: flex; align-items: center; }
+.mbe-col-sortable { cursor: pointer; user-select: none; display: flex; align-items: center; gap: 3px; }
+.mbe-col-sortable:hover { color: var(--g-color-text-primary); }
+.mbe-col-sorted { color: var(--g-color-text-primary); font-weight: 500; }
+.mbe-sort-arrow { font-size: 9px; line-height: 1; color: var(--g-color-text-secondary); }
+.mbe-col-from { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; }
+.mbe-col-subject { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; }
+.mbe-col-date { font-size: 12px; color: var(--g-color-text-secondary); text-align: right; }
+.mbe-col-size { font-size: 12px; color: var(--g-color-text-secondary); text-align: right; }
+.mbe-col-attach { display: flex; gap: 3px; overflow: hidden; align-items: center; justify-content: center; padding: 0 3px; color: var(--g-color-text-secondary); }
+.mbe-icon-flag { color: var(--g-color-text-warning); }
+.mbe-icon-attach { color: var(--g-color-text-secondary); }
+.mbe-list-empty { padding: 24px; color: var(--g-color-text-secondary); text-align: center; }
+
+/* --- Скроллбары в цвете темы (в тёмной теме не остаются светлыми) --- */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--g-color-base-generic);
+  border-radius: 6px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--g-color-base-generic-hover); background-clip: content-box; }
+::-webkit-scrollbar-corner { background: transparent; }
+
+/* --- Просмотр письма --- */
+.mbe-view-pane { display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; }
+.mbe-view-empty { align-items: center; justify-content: center; color: var(--g-color-text-secondary); display: flex; }
+.mbe-view-head { padding: 10px 14px; border-bottom: 1px solid var(--g-color-line-generic); flex: none; }
+.mbe-view-subject { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+.mbe-view-meta { display: flex; flex-direction: column; gap: 2px; }
+.mbe-meta-row { display: flex; gap: 6px; font-size: 12.5px; min-width: 0; }
+.mbe-meta-label { color: var(--g-color-text-secondary); flex: none; width: 90px; }
+.mbe-meta-value { overflow-wrap: anywhere; }
+.mbe-view-meta-2 { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.mbe-mid { font-size: 11px; color: var(--g-color-text-secondary); overflow-wrap: anywhere; }
+.mbe-y360 { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+.mbe-view-actions { margin-top: 8px; display: flex; gap: 8px; }
+.mbe-tabs { display: flex; gap: 2px; padding: 6px 10px 0; border-bottom: 1px solid var(--g-color-line-generic); flex: none; }
+.mbe-tab {
+  border: none;
+  background: transparent;
+  padding: 6px 14px;
+  font-size: 13px;
+  cursor: pointer;
+  color: var(--g-color-text-secondary);
+  border-bottom: 2px solid transparent;
+}
+.mbe-tab-active { color: var(--g-color-text-primary); border-bottom-color: var(--g-color-line-brand); font-weight: 500; }
+.mbe-view-body { flex: 1; overflow-y: auto; min-height: 0; display: flex; flex-direction: column; }
+.mbe-mail-wrap { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.mbe-mail-frame { flex: 1; width: 100%; min-height: 100px; border: none; background: var(--g-color-base-background); }
+.mbe-warn-banner {
+  padding: 8px 14px;
+  font-size: 12.5px;
+  color: var(--g-color-text-warning);
+  border-bottom: 1px solid var(--g-color-line-generic);
+  white-space: pre-wrap;
+}
+.mbe-remote-banner {
+  display: flex; align-items: center; gap: 10px; padding: 4px 12px;
+  background: var(--g-color-base-warning); font-size: 12px;
+}
+.mbe-pre {
+  margin: 12px; white-space: pre-wrap; overflow-wrap: anywhere;
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 12.5px; line-height: 1.45;
+}
+.mbe-pre-raw { color: var(--g-color-text-secondary); }
+.mbe-pre-headers { user-select: all; max-height: 40vh; overflow: auto; margin: 8px 0; }
+.mbe-view-note { padding: 16px; color: var(--g-color-text-secondary); }
+.mbe-error-box { margin: 12px; padding: 10px 14px; border: 1px solid var(--g-color-line-danger); color: var(--g-color-text-danger); border-radius: 6px; }
+.mbe-headers { margin: 8px 12px; flex: none; background: var(--g-color-base-background); border: 1px solid var(--g-color-line-generic); border-radius: 6px; padding: 6px 8px; }
+.mbe-headers summary { cursor: pointer; font-size: 12.5px; color: var(--g-color-text-secondary); }
+.mbe-center { display: flex; align-items: center; justify-content: center; padding: 40px; }
+
+/* --- Вложения --- */
+.mbe-attachments { border-top: 1px solid var(--g-color-line-generic); padding: 8px 14px; flex: none; max-height: 40%; overflow-y: auto; }
+.mbe-attach-title { display: flex; gap: 6px; align-items: center; font-size: 12.5px; font-weight: 500; margin-bottom: 6px; }
+.mbe-attach-row { display: flex; align-items: center; gap: 10px; padding: 4px 0; font-size: 12.5px; flex-wrap: wrap; }
+.mbe-attach-title { display: flex; gap: 6px; align-items: center; font-weight: 500; }
+.mbe-attach-zip { margin-left: auto; }
+.mbe-attach-zip-note { margin-left: auto; font-size: 12px; color: var(--g-color-text-secondary); }
+
+.mbe-attach-name { font-weight: 500; overflow-wrap: anywhere; }
+.mbe-attach-mime { color: var(--g-color-text-secondary); font-size: 11.5px; }
+.mbe-attach-size { color: var(--g-color-text-secondary); font-size: 11.5px; }
+.mbe-attach-preview { margin: 8px 0; max-width: 640px; max-height: 320px; overflow: auto; }
+.mbe-attach-preview img { max-width: 100%; max-height: 300px; }
+.mbe-attach-toggle { display: flex; gap: 6px; align-items: center; font-weight: 500; background: none; border: none; padding: 0; cursor: pointer; color: inherit; font: inherit; }
+.mbe-attach-chevron { color: var(--g-color-text-secondary); font-size: 11px; }
+
+/* --- Статусная строка --- */
+.mbe-status {
+  display: flex; gap: 16px; align-items: center;
+  padding: 4px 12px; border-top: 1px solid var(--g-color-line-generic);
+  font-size: 11.5px; color: var(--g-color-text-secondary); flex: none;
+}
+.mbe-status-local { margin-left: auto; }
+
+/* --- Прочее --- */
+.mbe-empty-state { flex: 1; display: flex; align-items: center; justify-content: center; }
+.mbe-empty-card { text-align: center; max-width: 480px; display: flex; flex-direction: column; gap: 12px; align-items: center; }
+.mbe-empty-title { font-size: 20px; font-weight: 600; }
+.mbe-drop-overlay {
+  position: fixed; inset: 0; z-index: 1000;
+  background: color-mix(in srgb, var(--g-color-base-brand) 12%, transparent);
+  border: 2px dashed var(--g-color-line-brand);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; pointer-events: none;
+}
+.mbe-modal-body { padding: 20px; display: flex; flex-direction: column; gap: 10px; max-width: 560px; }
+.mbe-modal-wide { max-width: 760px; width: 70vw; }
+.mbe-warn-list { max-height: 320px; overflow-y: auto; font-size: 12px; display: flex; flex-direction: column; gap: 4px; }
+.mbe-warn-item code { color: var(--g-color-text-secondary); }
+
+/* Панель фильтров */
+.mbe-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 8px 12px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--g-color-line-generic);
+  align-items: end;
+}
+.mbe-filter-field { display: flex; flex-direction: column; gap: 3px; font-size: 11px; color: var(--g-color-text-secondary); }
+.mbe-filter-date {
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--g-color-line-generic);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--g-color-text-primary);
+  font: inherit;
+}
+.mbe-filter-reset { justify-self: end; }
+
+/* Подсветка совпадений */
+.mbe-hl { background: rgba(255, 214, 10, .45); color: inherit; border-radius: 2px; padding: 0 1px; }
+
+/* Статус полнотекстового поиска */
+.mbe-status-search { display: inline-flex; align-items: center; gap: 6px; }
+
+/* Экспорт */
+.mbe-export {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px 24px;
+  min-width: 420px;
+}
+.mbe-export-target {
+  color: var(--g-color-text-secondary);
+}
+.mbe-export-btn {
+  justify-content: flex-start;
+}
+.mbe-export-warn {
+  color: var(--g-color-text-warning);
+}
+.mbe-export-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+/* Период в тулбаре */
+.mbe-toolbar-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--g-color-text-secondary);
+  white-space: nowrap;
+}
+.mbe-toolbar-date input[type='date'] {
+  border: 1px solid var(--g-color-line-generic);
+  border-radius: 8px;
+  background: var(--g-color-base-simple-bg-solid, transparent);
+  color: var(--g-color-text-primary);
+  padding: 4px 8px;
+  font: inherit;
+  outline: none;
+}
+.mbe-toolbar-date input[type='date']:focus {
+  border-color: var(--g-color-line-brand);
+}
+.mbe-export-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.mbe-export-btn > button {
+  justify-content: flex-start;
+}
+.mbe-export-btn > * + * {
+  color: var(--g-color-text-secondary);
+}
+
+/* Этап 6: дерево папок */
+.mbe-folder-pane { width: 260px; flex: none; border-right: 1px solid var(--g-color-line-generic); overflow-y: auto; overflow-x: hidden; padding: 8px 0; }
+.mbe-folder-head { display: flex; align-items: center; gap: 6px; padding: 4px 8px 8px 8px; border-bottom: 1px solid var(--g-color-line-generic); margin-bottom: 4px; }
+.mbe-folder-root-name { font-weight: 600; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mbe-folder-total { margin-left: auto; color: var(--g-color-text-secondary); font-size: 11px; white-space: nowrap; }
+.mbe-folder-node { }
+.mbe-folder-dir { display: flex; align-items: center; gap: 4px; width: 100%; border: 0; background: none; padding: 3px 8px; font: inherit; font-size: 13px; color: var(--g-color-text-primary); text-align: left; cursor: pointer; }
+.mbe-folder-dir:hover { background: var(--g-color-base-simple-hover); }
+.mbe-folder-dir.is-open { }
+.mbe-folder-dir-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+.mbe-folder-dir-count { color: var(--g-color-text-secondary); font-size: 11px; }
+.mbe-folder-file { display: flex; align-items: center; gap: 6px; width: 100%; border: 0; background: none; padding: 3px 8px; font: inherit; font-size: 13px; color: var(--g-color-text-primary); text-align: left; cursor: pointer; }
+.mbe-folder-file:hover { background: var(--g-color-base-simple-hover); }
+.mbe-folder-file.is-selected { background: var(--g-color-base-selection); font-weight: 600; }
+.mbe-folder-file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+.mbe-empty-actions { display: flex; gap: 8px; justify-content: center; }
+.mbe-empty-folder-hint { color: var(--g-color-text-secondary); font-size: 12px; max-width: 420px; }

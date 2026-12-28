@@ -1,0 +1,11 @@
+{
+  "archive": "10MB",
+  "exportMode": "all",
+  "index": { "ms": 763, "progress": null },
+  "messages": 4046,
+  "search": { "ms": 10603, "completed": false },
+  "open": { "ms": 67 },
+  "exportZip": { "ms": 7661, "completed": true, "notes": "все письма архива (выбор шапкой списка)" },
+  "heapMB": 10,
+  "pageErrors": []
+}

@@ -1,0 +1,185 @@
+import { safeFileName } from '../export/eml';
+
+/** Таблица популярных MIME-типов → расширение для fallback-имени. */
+const MIME_EXT: Record<string, string> = {
+  'application/pdf': 'pdf',
+  'image/png': 'png',
+  'image/jpeg': 'jpg',
+  'image/gif': 'gif',
+  'image/webp': 'webp',
+  'application/zip': 'zip',
+  'application/msword': 'doc',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'docx',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'xlsx',
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation': 'pptx',
+  'application/vnd.ms-excel': 'xls',
+  'application/vnd.ms-powerpoint': 'ppt',
+  'application/rtf': 'rtf',
+  'application/json': 'json',
+  'text/plain': 'txt',
+  'text/html': 'html',
+  'text/csv': 'csv',
+  'text/calendar': 'ics',
+};
+
+const CONTROL = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/;
+const NAME_LIMIT = 200;
+
+function extForMime(mime: string): string {
+  const known = MIME_EXT[mime.toLowerCase()];
+  if (known) return known;
+  const sub = mime.split('/')[1] ?? 'bin';
+  const clean = sub.replace(/[^a-z0-9]/gi, '').slice(0, 8).toLowerCase();
+  return clean || 'bin';
+}
+
+/** Доля «мусорных» символов: контролы, C1-зона, нулевые старшие байты. */
+function garbageRatio(s: string): number {
+  if (s.length === 0) return 0;
+  let bad = 0;
+  for (const ch of s) {
+    const code = ch.codePointAt(0) ?? 0;
+    if (code <= 0x1f || (code >= 0x7f && code <= 0xa0)) bad++;
+  }
+  return bad / s.length;
+}
+
+/**
+ * Восстановление разумного имени вложения:
+ * 1) декодирует raw-UTF-8/CP1251 имена, которые приходят байтами (mojibake);
+ * 2) распознаёт «мусорные» имена (управляющие символы, высокий процент непечатаемых,
+ *    аномальная длина) и заменяет их на «вложение-N.расширение» из MIME-типа.
+ */
+export function fixFilename(raw: string | null | undefined, index: number, mimeType: string): string | null {
+  if (!raw || raw.length === 0) return null;
+  // Сначала проверяем исходное имя: замена контролов на пробелы и усечение
+  // safeFileName могли бы замаскировать повреждение.
+  const decoded = decodeAttachmentFilename(raw);
+  const damaged =
+    CONTROL.test(decoded) ||
+    garbageRatio(decoded) > 0.1 ||
+    decoded.length > NAME_LIMIT ||
+    /^\s*\.+$/.test(decoded);
+  if (damaged) {
+    return `вложение-${index + 1}.${extForMime(mimeType)}`;
+  }
+  const name = safeFileName(decoded.trim());
+  return name || `вложение-${index + 1}.${extForMime(mimeType)}`;
+}
+
+/**
+ * Декодирование имени вложения, пришедшего байтами без кодировки RFC 2231.
+ * Попытка A: строка содержит символы 0x80–0xFF — это latin1-прочтение байтов (обычно raw UTF-8).
+ * Попытка B: символы cp1251-происхождения (включая кириллицу и «Ѓ», «ї») — обратная таблица.
+ */
+export function decodeAttachmentFilename(name: string): string {
+  let allLatin = true;
+  for (let i = 0; i < name.length; i++) {
+    if (name.charCodeAt(i) > 0xff) { allLatin = false; break; }
+  }
+  const hasHigh = /[\x80-\uffff]/.test(name);
+  if (allLatin && hasHigh) {
+    const bytes = new Uint8Array(name.length);
+    for (let i = 0; i < name.length; i++) bytes[i] = name.charCodeAt(i);
+    // Попытка 1: latin1-прочтение байтов raw-UTF-8 имени.
+    const utf8 = tryDecodeUtf8(bytes);
+    if (utf8 !== null && utf8 !== name) return utf8;
+    // Попытка 2: байты — это cp1251-имя (не UTF-8): декодируем как cp1251.
+    const cp = decodeCp1251(bytes);
+    if (cp !== null && /[\u0400-\u04ff]/.test(cp) && cp !== name) return cp;
+  }
+  // Попытка 3: имя прочитано как cp1251 — восстанавливаем исходные байты.
+  const bytesCp1251 = rebuildBytesCp1251(name);
+  if (bytesCp1251) {
+    const utf8 = tryDecodeUtf8(bytesCp1251);
+    if (utf8 !== null && utf8 !== name) return utf8;
+  }
+  // Попытка 4: имя прочитано как windows-1252 (символы «€», «Ž», «ˆ» и т.п.).
+  const bytesCp1252 = rebuildBytesCp1252(name);
+  if (bytesCp1252) {
+    const utf8 = tryDecodeUtf8(bytesCp1252);
+    if (utf8 !== null && utf8 !== name) return utf8;
+  }
+  return name;
+}
+
+function tryDecodeUtf8(bytes: Uint8Array): string | null {
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch {
+    return null;
+  }
+}
+
+function decodeCp1251(bytes: Uint8Array): string | null {
+  try {
+    return new TextDecoder('windows-1251').decode(bytes);
+  } catch {
+    return null;
+  }
+}
+
+const CP1251_REVERSE_MAP: Record<number, number> = {
+0x402:0x80,0x403:0x81,0x201a:0x82,0x453:0x83,
+0x201e:0x84,0x2026:0x85,0x2020:0x86,0x2021:0x87,
+0x20ac:0x88,0x2030:0x89,0x409:0x8a,0x2039:0x8b,
+0x40a:0x8c,0x40c:0x8d,0x40b:0x8e,0x40f:0x8f,
+0x452:0x90,0x2018:0x91,0x2019:0x92,0x201c:0x93,
+0x201d:0x94,0x2022:0x95,0x2013:0x96,0x2014:0x97,
+0x98:0x98,0x2122:0x99,0x459:0x9a,0x203a:0x9b,
+0x45a:0x9c,0x45c:0x9d,0x45b:0x9e,0x45f:0x9f,
+0xa0:0xa0,0x40e:0xa1,0x45e:0xa2,0x408:0xa3,
+0xa4:0xa4,0x490:0xa5,0xa6:0xa6,0xa7:0xa7,
+0x401:0xa8,0xa9:0xa9,0x404:0xaa,0xab:0xab,
+0xac:0xac,0xad:0xad,0xae:0xae,0x407:0xaf,
+0xb0:0xb0,0xb1:0xb1,0x406:0xb2,0x456:0xb3,
+0x491:0xb4,0xb5:0xb5,0xb6:0xb6,0xb7:0xb7,
+0x451:0xb8,0x2116:0xb9,0x454:0xba,0xbb:0xbb,
+0x458:0xbc,0x405:0xbd,0x455:0xbe,0x457:0xbf,
+};
+
+
+/** Обратная таблица windows-1252: юникод-символ → байт. */
+const CP1252_REVERSE_MAP: Record<number, number> = {0x20ac:0x80,0x81:0x81,0x201a:0x82,0x192:0x83,0x201e:0x84,0x2026:0x85,0x2020:0x86,0x2021:0x87,0x2c6:0x88,0x2030:0x89,0x160:0x8a,0x2039:0x8b,0x152:0x8c,0x8d:0x8d,0x17d:0x8e,0x8f:0x8f,0x90:0x90,0x2018:0x91,0x2019:0x92,0x201c:0x93,0x201d:0x94,0x2022:0x95,0x2013:0x96,0x2014:0x97,0x2dc:0x98,0x2122:0x99,0x161:0x9a,0x203a:0x9b,0x153:0x9c,0x9d:0x9d,0x17e:0x9e,0x178:0x9f,0xa0:0xa0,0xa1:0xa1,0xa2:0xa2,0xa3:0xa3,0xa4:0xa4,0xa5:0xa5,0xa6:0xa6,0xa7:0xa7,0xa8:0xa8,0xa9:0xa9,0xaa:0xaa,0xab:0xab,0xac:0xac,0xad:0xad,0xae:0xae,0xaf:0xaf,0xb0:0xb0,0xb1:0xb1,0xb2:0xb2,0xb3:0xb3,0xb4:0xb4,0xb5:0xb5,0xb6:0xb6,0xb7:0xb7,0xb8:0xb8,0xb9:0xb9,0xba:0xba,0xbb:0xbb,0xbc:0xbc,0xbd:0xbd,0xbe:0xbe,0xbf:0xbf,0xc0:0xc0,0xc1:0xc1,0xc2:0xc2,0xc3:0xc3,0xc4:0xc4,0xc5:0xc5,0xc6:0xc6,0xc7:0xc7,0xc8:0xc8,0xc9:0xc9,0xca:0xca,0xcb:0xcb,0xcc:0xcc,0xcd:0xcd,0xce:0xce,0xcf:0xcf,0xd0:0xd0,0xd1:0xd1,0xd2:0xd2,0xd3:0xd3,0xd4:0xd4,0xd5:0xd5,0xd6:0xd6,0xd7:0xd7,0xd8:0xd8,0xd9:0xd9,0xda:0xda,0xdb:0xdb,0xdc:0xdc,0xdd:0xdd,0xde:0xde,0xdf:0xdf,0xe0:0xe0,0xe1:0xe1,0xe2:0xe2,0xe3:0xe3,0xe4:0xe4,0xe5:0xe5,0xe6:0xe6,0xe7:0xe7,0xe8:0xe8,0xe9:0xe9,0xea:0xea,0xeb:0xeb,0xec:0xec,0xed:0xed,0xee:0xee,0xef:0xef,0xf0:0xf0,0xf1:0xf1,0xf2:0xf2,0xf3:0xf3,0xf4:0xf4,0xf5:0xf5,0xf6:0xf6,0xf7:0xf7,0xf8:0xf8,0xf9:0xf9,0xfa:0xfa,0xfb:0xfb,0xfc:0xfc,0xfd:0xfd,0xfe:0xfe,0xff:0xff,};
+
+/**
+ * Обратное преобразование строки к байтам, предполагая windows-1252-происхождение.
+ * Если хоть один символ не восстанавливается — реконструкция невозможна (null).
+ */
+function rebuildBytesCp1252(name: string): Uint8Array | null {
+  const bytes = new Uint8Array(name.length);
+  for (let i = 0; i < name.length; i++) {
+    const code = name.charCodeAt(i);
+    if (code < 0x80) {
+      bytes[i] = code;
+      continue;
+    }
+    const mapped = CP1252_REVERSE_MAP[code];
+    if (mapped === undefined) return null;
+    bytes[i] = mapped;
+  }
+  return bytes;
+}
+/**
+ * Обратное преобразование строки к байтам, предполагая windows-1251-происхождение.
+ * Если хоть один символ не восстанавливается — реконструкция невозможна (null).
+ */
+function rebuildBytesCp1251(name: string): Uint8Array | null {
+  const bytes = new Uint8Array(name.length);
+  for (let i = 0; i < name.length; i++) {
+    const code = name.charCodeAt(i);
+    if (code < 0x80) {
+      bytes[i] = code;
+      continue;
+    }
+    if (code >= 0x410 && code <= 0x44f) {
+      // Кириллица А-Я/а-я: в cp1251 — 0xC0–0xFF.
+      bytes[i] = 0xc0 + (code - 0x410);
+      continue;
+    }
+    const mapped = CP1251_REVERSE_MAP[code];
+    if (mapped === undefined) return null;
+    bytes[i] = mapped;
+  }
+  return bytes;
+}
