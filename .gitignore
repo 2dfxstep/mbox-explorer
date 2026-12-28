@@ -1,0 +1,4 @@
+node_modules/
+perf-results/*.log
+*.log
+.DS_Store
