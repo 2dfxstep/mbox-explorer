@@ -580,8 +580,7 @@ export default function App() {
             <p>Версия {__APP_VERSION__}. Лицензия MIT. Приложение работает локально: архив читается в браузере, данные не передаются на внешние серверы.</p>
             <p>Поддержка: MBOX (Thunderbird, Yandex 360 Vault и совместимые архивы). Предупреждения о неоднозначных разделителях выводятся в панели предупреждений.</p>
             <p>
-              <b>Автор:</b> Алексей Степанов, Major Cargo Service.<br />
-              Сайт: <a href="https://mjr.ru" target="_blank" rel="noreferrer">mjr.ru</a><br />
+              <b>Автор:</b> Алексей Степанов.<br />
               Исходники и релизы: <a href="https://github.com/2dfxstep" target="_blank" rel="noreferrer">github.com/2dfxstep</a>
             </p>
             <Button view="action" onClick={() => setAboutOpen(false)}>{dict.about.close}</Button>
